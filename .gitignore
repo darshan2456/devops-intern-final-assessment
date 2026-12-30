@@ -1,0 +1,12 @@
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+.DS_Store
+.env*
+*.pem
+*.key
+*.log
+dist/
+.tools/
