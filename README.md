@@ -1,4 +1,4 @@
-[![CI](https://github.com/darshan2456/devops-intern-final-assessment/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/darshan2456/devops-intern-final/actions/workflows/ci.yml)
+[![CI](https://github.com/darshan2456/devops-intern-final-assessment/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/darshan2456/devops-intern-final-assessment/actions/workflows/ci.yml)
 
 # NGINX delivery on Nomad
 
