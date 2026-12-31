@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+env:
+  IMAGE: ghcr.io/darshan2456/devops-intern-final
+  SHA: ${{ github.sha }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.10.0 scripts/*.sh
+          docker run --rm -i hadolint/hadolint:v2.12.0 < app/Dockerfile
+  build:
+    needs: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker build --build-arg BUILD_SHA="$SHA" -t "$IMAGE:$SHA" app
+          docker images "$IMAGE"
+          test "$(docker image inspect -f '{{.Size}}' "$IMAGE:$SHA")" -lt 60000000
+          docker save -o image.tar "$IMAGE:$SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nginx-image
+          path: image.tar
+          retention-days: 1
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nginx-image
+      - run: |
+          docker load -i image.tar
+          docker run -d --name web -p 127.0.0.1:8080:8080 "$IMAGE:$SHA"
+          trap 'docker logs web; docker rm -f web' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://localhost:8080/healthz
+          scripts/healthcheck.sh http://localhost:8080/healthz
+          scripts/healthcheck.sh
+          curl -fsS http://localhost:8080/ | tee page.html
+          grep -F "<code>$SHA</code>" page.html
+          test "$(docker exec web id -u)" != 0
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nginx-image
+      - env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker load -i image.tar
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:$SHA" "$IMAGE:latest"
+          docker push "$IMAGE:$SHA"
+          docker push "$IMAGE:latest"
