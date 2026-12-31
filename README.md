@@ -1,4 +1,4 @@
-[![CI](https://github.com/darshan2456/devops-intern-final/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/darshan2456/devops-intern-final/actions/workflows/ci.yml)
+[![CI](https://github.com/darshan2456/devops-intern-final-assessment/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/darshan2456/devops-intern-final/actions/workflows/ci.yml)
 
 # NGINX delivery on Nomad
 
@@ -19,7 +19,7 @@ flowchart LR
 Target a disposable Ubuntu 24.04 x86-64 host. Reference versions are Docker Engine 27.5.1 with Compose 2.33.1, Nomad 1.11.2, Consul 1.20.4, ShellCheck 0.10.0 and Hadolint 2.12.0. Install Git, curl, jq, procps and the [Docker Engine and Compose plugin](https://docs.docker.com/engine/install/ubuntu/). The current user needs Docker access. Nomad and Consul are only needed for Task 5. For an unpublished checkout start at the second command inside the repository.
 
 ```sh
-git clone https://github.com/darshan2456/devops-intern-final.git && cd devops-intern-final
+git clone https://github.com/darshan2456/devops-intern-final-assessment.git && cd devops-intern-final-assessment
 SHA=$(git rev-parse HEAD)
 docker build --build-arg BUILD_SHA="$SHA" -t "nginx-app:$SHA" app
 docker run -d --name nginx-demo --label service=nginx-app -p 127.0.0.1:8080:8080 "nginx-app:$SHA"
